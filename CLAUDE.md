@@ -168,7 +168,7 @@ Accesible desde Perfil → "Mi tienda". Drawer lateral con: Inicio, Mis producto
 ## Fases de desarrollo
 
 - [x] **Fase 0** — Scaffold, navegación y design system ✓
-- [ ] **Fase 1** — Autenticación (Login + Registro)
+- [x] **Fase 1** — Autenticación (Login + Registro) ✓
 - [ ] **Fase 2** — Feed y Explorar
 - [ ] **Fase 3** — Detalle de producto y Carrito
 - [ ] **Fase 4** — Mapa de vendedores

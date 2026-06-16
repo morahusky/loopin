@@ -18,8 +18,8 @@ export function LoginScreen({ navigation }: Props) {
           <Text style={styles.tagline}>Dale una segunda vida{'\n'}a la moda.</Text>
         </View>
         <View style={styles.actions}>
-          <Button label="Iniciar sesión" onPress={() => navigation.replace('App')} />
-          <Button label="Registrarse" variant="secondary" onPress={() => navigation.replace('App')} />
+          <Button label="Iniciar sesión" onPress={() => navigation.navigate('LoginForm')} />
+          <Button label="Registrarse" variant="secondary" onPress={() => navigation.navigate('Register')} />
         </View>
       </View>
     </SafeAreaView>

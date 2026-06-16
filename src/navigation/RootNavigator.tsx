@@ -1,6 +1,8 @@
 import React from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { LoginScreen } from '../screens/auth/LoginScreen';
+import { LoginFormScreen } from '../screens/auth/LoginFormScreen';
+import { RegisterScreen } from '../screens/auth/RegisterScreen';
 import { BuyerTabs } from './BuyerTabs';
 import { ProductDetailScreen } from '../screens/buyer/ProductDetailScreen';
 import { CartScreen } from '../screens/buyer/CartScreen';
@@ -12,6 +14,8 @@ import { SellerWalletScreen } from '../screens/seller/SellerWalletScreen';
 
 export type RootStackParamList = {
   Login: undefined;
+  LoginForm: undefined;
+  Register: undefined;
   App: undefined;
 };
 
@@ -48,6 +52,8 @@ export function RootNavigator() {
   return (
     <RootStack.Navigator screenOptions={{ headerShown: false }}>
       <RootStack.Screen name="Login" component={LoginScreen} />
+      <RootStack.Screen name="LoginForm" component={LoginFormScreen} />
+      <RootStack.Screen name="Register" component={RegisterScreen} />
       <RootStack.Screen name="App" component={AppNavigator} />
     </RootStack.Navigator>
   );
