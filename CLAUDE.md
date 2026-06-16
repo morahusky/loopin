@@ -10,48 +10,52 @@ Loopin es un marketplace C2C de moda sostenible para móvil. Concepto similar a 
 
 ## Stack técnico
 
-| Pieza | Tecnología |
-|---|---|
-| Framework | React Native + Expo SDK |
-| Navegación | React Navigation v6 (Stack + Bottom Tabs) |
-| Estilos | StyleSheet nativo de React Native |
-| Iconos | @expo/vector-icons |
-| Mapa | react-native-maps |
-| Estado global | Zustand |
-| Fuentes | DM Sans (@expo-google-fonts/dm-sans) |
-| Mock data | JSON local en src/data/ |
+| Pieza         | Tecnología                                |
+| ------------- | ----------------------------------------- |
+| Framework     | React Native + Expo SDK                   |
+| Navegación    | React Navigation v6 (Stack + Bottom Tabs) |
+| Estilos       | StyleSheet nativo de React Native         |
+| Iconos        | @expo/vector-icons                        |
+| Mapa          | react-native-maps                         |
+| Estado global | Zustand                                   |
+| Fuentes       | DM Sans (@expo-google-fonts/dm-sans)      |
+| Mock data     | JSON local en src/data/                   |
 
 ---
 
 ## Design system
 
 ### Colores
+
 ```ts
 export const colors = {
-  greenDeep:   '#1a3d35',
-  greenMid:    '#2d6a5a',
-  greenBrand:  '#3d8b72',
-  greenLight:  '#6ab99e',
-  greenPale:   '#e8f5f0',
-  greenWash:   '#f2faf6',
-  sand:        '#f7f4ef',
-  text:        '#1a1f1c',
-  textMuted:   '#6b7a72',
-  border:      '#d4e6dc',
-  white:       '#ffffff',
-}
+  greenDeep: "#1a3d35",
+  greenMid: "#2d6a5a",
+  greenBrand: "#3d8b72",
+  greenLight: "#6ab99e",
+  greenPale: "#e8f5f0",
+  greenWash: "#f2faf6",
+  sand: "#f7f4ef",
+  text: "#1a1f1c",
+  textMuted: "#6b7a72",
+  border: "#d4e6dc",
+  white: "#ffffff",
+};
 ```
 
 ### Tipografía
+
 - **Display / Logo:** DM Sans italic, weight 300
 - **Títulos:** DM Sans, weight 600
 - **Cuerpo:** DM Sans, weight 400
 - **Datos / código:** DM Mono, weight 400
 
 ### Espaciado
+
 Múltiplos de 4: 4, 8, 12, 16, 20, 24, 32, 48
 
 ### Bordes
+
 - Border radius estándar: 10px
 - Botones primarios: 100px (completamente redondeados)
 - Cards: 12px
@@ -63,7 +67,7 @@ Múltiplos de 4: 4, 8, 12, 16, 20, 24, 32, 48
 Los mockups de diseño están en la carpeta `/mockups/` del proyecto:
 
 - `mockup-overview.jpg` — Vista general de todas las pantallas
-  
+
 Úsalos como referencia fiel para layout, espaciado, componentes y jerarquía visual. El diseño es limpio, minimalista y sostenible — verde como color dominante, fondos arena, tipografía ligera.
 
 ---
@@ -123,15 +127,19 @@ loopin/
 Toda la data vive en `src/data/`. No hay fetch real a ningún servidor.
 
 ### Productos (`products.ts`)
+
 Mínimo 10 productos con: id, nombre, precio, precioOriginal, descuento, talla, categoria, tags, descripcion, stock, imagenes[], vendedorId, ciudad.
 
 ### Usuarios (`users.ts`)
+
 Mínimo 5 usuarios con: id, nombre, handle, avatar, ciudad, rol (buyer/seller), impacto (nº productos salvados), valoracion.
 
 ### Pedidos (`orders.ts`)
+
 Mínimo 5 pedidos con: id, productoId, compradorId, vendedorId, estado, fecha, total.
 
 ### Mensajes (`messages.ts`)
+
 Mínimo 3 conversaciones con arrays de mensajes, timestamps y participantes.
 
 ---
@@ -139,6 +147,7 @@ Mínimo 3 conversaciones con arrays de mensajes, timestamps y participantes.
 ## Navegación
 
 ### Flujo comprador (Bottom Tabs)
+
 ```
 Inicio (Feed) → Para ti / Cerca de ti / Oportunidades
 Explora → Categorías + Búsqueda
@@ -148,6 +157,7 @@ Perfil → Datos + Panel vendedor
 ```
 
 ### Flujo vendedor
+
 Accesible desde Perfil → "Mi tienda". Drawer lateral con: Inicio, Mis productos, Pedidos, Cartera, Estadísticas, Configuración.
 
 ---
@@ -188,3 +198,5 @@ Actualiza este checklist al completar cada fase.
 - **Usuario vendedor:** tiendas pequeñas, diseñadores independientes, particulares con stock
 - **Diferencial:** IA para clasificar prendas automáticamente (Claude API, en fase backend)
 - **Mercado inicial:** España (Madrid, Barcelona)
+
+## IMPORTANTE: No usar expo-router. Usar únicamente React Navigation v6.
