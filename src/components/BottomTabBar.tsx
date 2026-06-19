@@ -1,15 +1,17 @@
 import React from 'react';
 import { View, TouchableOpacity, Text, StyleSheet } from 'react-native';
 import { BottomTabBarProps } from '@react-navigation/bottom-tabs';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { AppStackParamList } from '../navigation/RootNavigator';
 import { colors } from '../theme/colors';
 import { typography } from '../theme/typography';
 
 const TAB_CONFIG: Record<string, { icon: keyof typeof Ionicons.glyphMap; label: string }> = {
   Feed: { icon: 'home-outline', label: 'Inicio' },
   Explore: { icon: 'search-outline', label: 'Explora' },
-  Upload: { icon: 'add', label: '' },
+  Nearby: { icon: 'map', label: '' },
   Messages: { icon: 'chatbubble-outline', label: 'Mensajes' },
   Profile: { icon: 'person-outline', label: 'Mi perfil' },
 };
@@ -23,7 +25,7 @@ export function BottomTabBar({ state, descriptors, navigation }: BottomTabBarPro
         const { options } = descriptors[route.key];
         const isFocused = state.index === index;
         const config = TAB_CONFIG[route.name];
-        const isCenter = route.name === 'Upload';
+        const isCenter = route.name === 'Nearby';
 
         const onPress = () => {
           const event = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
@@ -33,17 +35,36 @@ export function BottomTabBar({ state, descriptors, navigation }: BottomTabBarPro
         };
 
         if (isCenter) {
+          // El slot central no abre una pestaña: es un acceso directo al mapa
+          // de tiendas cercanas, que vive en el stack padre.
+          const openMap = () =>
+            navigation.getParent<NativeStackNavigationProp<AppStackParamList>>()?.navigate('Map');
           return (
-            <TouchableOpacity key={route.key} style={styles.centerBtn} onPress={onPress} activeOpacity={0.85}>
+            <TouchableOpacity
+              key={route.key}
+              style={styles.centerBtn}
+              onPress={openMap}
+              activeOpacity={0.85}
+              accessibilityRole="button"
+              accessibilityLabel="Mapa de tiendas cercanas"
+            >
               <View style={styles.centerCircle}>
-                <Ionicons name="add" size={28} color={colors.white} />
+                <Ionicons name="map" size={26} color={colors.white} />
               </View>
             </TouchableOpacity>
           );
         }
 
         return (
-          <TouchableOpacity key={route.key} style={styles.tab} onPress={onPress} activeOpacity={0.7}>
+          <TouchableOpacity
+            key={route.key}
+            style={styles.tab}
+            onPress={onPress}
+            activeOpacity={0.7}
+            accessibilityRole="button"
+            accessibilityState={{ selected: isFocused }}
+            accessibilityLabel={config.label}
+          >
             <Ionicons
               name={isFocused ? (String(config.icon).replace('-outline', '') as keyof typeof Ionicons.glyphMap) : config.icon}
               size={22}

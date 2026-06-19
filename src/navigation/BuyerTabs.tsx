@@ -10,7 +10,9 @@ import { View } from 'react-native';
 export type BuyerTabParamList = {
   Feed: undefined;
   Explore: undefined;
-  Upload: undefined;
+  // Slot central: no es una pantalla, es un acceso directo al mapa de tiendas
+  // cercanas (su pulsación se intercepta en BottomTabBar).
+  Nearby: undefined;
   Messages: undefined;
   Profile: undefined;
 };
@@ -25,7 +27,7 @@ export function BuyerTabs() {
     >
       <Tab.Screen name="Feed" component={FeedScreen} />
       <Tab.Screen name="Explore" component={ExploreScreen} />
-      <Tab.Screen name="Upload" component={() => <View />} />
+      <Tab.Screen name="Nearby" component={() => <View />} />
       <Tab.Screen name="Messages" component={MessagesListScreen} />
       <Tab.Screen name="Profile" component={ProfileScreen} />
     </Tab.Navigator>

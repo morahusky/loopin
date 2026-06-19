@@ -4,55 +4,86 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { AppStackParamList } from '../../navigation/RootNavigator';
-import { currentUser } from '../../data/users';
+import { useUserStore } from '../../store/useUserStore';
 import { colors } from '../../theme/colors';
 import { typography } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { Avatar } from '../../components/Avatar';
 import { Ionicons } from '@expo/vector-icons';
 
-const MENU_ITEMS = [
-  { label: 'Favoritos', icon: 'heart-outline' as const },
-  { label: 'Mis pedidos', icon: 'bag-outline' as const },
-  { label: 'Mi cartera', icon: 'wallet-outline' as const },
-  { label: 'Alertas', icon: 'notifications-outline' as const },
-  { label: 'Direcciones', icon: 'location-outline' as const },
+type Nav = NativeStackNavigationProp<AppStackParamList>;
+
+type MenuRoute = 'Favorites' | 'Orders' | 'Wallet' | 'Alerts' | 'Addresses';
+
+const MENU_ITEMS: { label: string; icon: keyof typeof Ionicons.glyphMap; route: MenuRoute }[] = [
+  { label: 'Favoritos', icon: 'heart-outline', route: 'Favorites' },
+  { label: 'Mis pedidos', icon: 'bag-outline', route: 'Orders' },
+  { label: 'Mi cartera', icon: 'wallet-outline', route: 'Wallet' },
+  { label: 'Alertas', icon: 'notifications-outline', route: 'Alerts' },
+  { label: 'Direcciones', icon: 'location-outline', route: 'Addresses' },
 ];
 
 export function ProfileScreen() {
-  const navigation = useNavigation<NativeStackNavigationProp<AppStackParamList>>();
+  const navigation = useNavigation<Nav>();
+  const user = useUserStore((s) => s.user);
+
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.header}>
           <Text style={styles.title}>Mi perfil</Text>
-          <TouchableOpacity>
+          <TouchableOpacity
+            onPress={() => navigation.navigate('Alerts')}
+            hitSlop={8}
+            activeOpacity={0.7}
+            accessibilityRole="button"
+            accessibilityLabel="Alertas"
+          >
             <Ionicons name="notifications-outline" size={22} color={colors.text} />
           </TouchableOpacity>
-          <TouchableOpacity>
+          <TouchableOpacity
+            onPress={() => navigation.navigate('EditProfile')}
+            hitSlop={8}
+            activeOpacity={0.7}
+            accessibilityRole="button"
+            accessibilityLabel="Ajustes"
+          >
             <Ionicons name="settings-outline" size={22} color={colors.text} />
           </TouchableOpacity>
         </View>
+
         <View style={styles.userCard}>
-          <Avatar uri={currentUser.avatar} nombre={currentUser.nombre} size={64} />
+          <Avatar uri={user.avatar} nombre={user.nombre} size={64} />
           <View style={styles.userInfo}>
-            <Text style={styles.userName}>{currentUser.nombre}</Text>
-            <Text style={styles.userHandle}>{currentUser.handle}</Text>
-            <Text style={styles.userCity}>{currentUser.ciudad} · Compradora</Text>
+            <Text style={styles.userName}>{user.nombre}</Text>
+            <Text style={styles.userHandle}>{user.handle}</Text>
+            <Text style={styles.userCity}>{user.ciudad} · Compradora</Text>
           </View>
+          <TouchableOpacity
+            onPress={() => navigation.navigate('EditProfile')}
+            hitSlop={8}
+            activeOpacity={0.7}
+            accessibilityRole="button"
+            accessibilityLabel="Editar perfil"
+          >
+            <Ionicons name="create-outline" size={22} color={colors.greenBrand} />
+          </TouchableOpacity>
         </View>
+
         <View style={styles.impactCard}>
           <Text style={styles.impactTitle}>Impacto generado</Text>
-          <Text style={styles.impactValue}>{currentUser.impacto}</Text>
+          <Text style={styles.impactValue}>{user.impacto}</Text>
           <Text style={styles.impactSub}>Productos salvados del desperdicio</Text>
         </View>
-        <TouchableOpacity style={styles.sellerBtn} onPress={() => navigation.navigate('SellerDashboard')}>
-          <Text style={styles.sellerBtnText}>Mi tienda</Text>
-          <Ionicons name="chevron-forward" size={18} color={colors.greenDeep} />
-        </TouchableOpacity>
+
         <View style={styles.menu}>
           {MENU_ITEMS.map((item) => (
-            <TouchableOpacity key={item.label} style={styles.menuItem}>
+            <TouchableOpacity
+              key={item.label}
+              style={styles.menuItem}
+              onPress={() => navigation.navigate(item.route)}
+              activeOpacity={0.7}
+            >
               <Ionicons name={item.icon} size={20} color={colors.greenDeep} />
               <Text style={styles.menuLabel}>{item.label}</Text>
               <Ionicons name="chevron-forward" size={16} color={colors.textMuted} style={{ marginLeft: 'auto' }} />
@@ -78,8 +109,6 @@ const styles = StyleSheet.create({
   impactTitle: { ...typography.small, color: colors.greenLight },
   impactValue: { ...typography.price, fontSize: 36, color: colors.white },
   impactSub: { ...typography.small, color: colors.greenLight, textAlign: 'center' },
-  sellerBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: colors.white, borderRadius: 12, padding: spacing.base, borderWidth: 1.5, borderColor: colors.greenDeep },
-  sellerBtnText: { ...typography.subtitle, color: colors.greenDeep },
   menu: { backgroundColor: colors.white, borderRadius: 12, overflow: 'hidden' },
   menuItem: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.base, borderBottomWidth: 1, borderBottomColor: colors.border },
   menuLabel: { ...typography.body, color: colors.text },

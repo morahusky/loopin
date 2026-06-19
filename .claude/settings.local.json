@@ -7,7 +7,30 @@
       "Bash(node -e \"const d=JSON.parse\\(require\\('fs'\\).readFileSync\\('/dev/stdin','utf8'\\)\\); console.log\\(d.filter\\(v=>v.startsWith\\('18.3'\\)\\).join\\('\\\\n'\\)\\)\")",
       "PowerShell(npm show react@\"18.3.x\" version 2>&1)",
       "Bash(npx tsc *)",
-      "Bash(git add *)"
+      "Bash(git add *)",
+      "Bash(git commit -m ' *)",
+      "Bash(node -e \"process.stdin.resume\\(\\);let d='';process.stdin.on\\('data',c=>d+=c\\);process.stdin.on\\('end',\\(\\)=>{const v=JSON.parse\\(d\\);console.log\\(v.filter\\(x=>x.startsWith\\('54.'\\)\\).join\\('\\\\n'\\)\\)}\\)\")",
+      "Bash(node -e \"process.stdin.resume\\(\\);let d='';process.stdin.on\\('data',c=>d+=c\\);process.stdin.on\\('end',\\(\\)=>{const dep=JSON.parse\\(d.replace\\(/'/g,'\\\\\"'\\)\\);['react-native','react'].forEach\\(k=>console.log\\(k,dep[k]\\)\\)}\\)\")",
+      "Bash(node -e \"process.stdin.resume\\(\\);let d='';process.stdin.on\\('data',c=>d+=c\\);process.stdin.on\\('end',\\(\\)=>{const p=JSON.parse\\(d\\);const rn=p.dependencies?.['react-native']||'not in deps';console.log\\('In deps, react-native:',rn\\)}\\)\")",
+      "Bash(npx expo-env-info@latest)",
+      "Bash(node -e \"process.stdin.resume\\(\\);let d='';process.stdin.on\\('data',c=>d+=c\\);process.stdin.on\\('end',\\(\\)=>{try{const p=JSON.parse\\(d\\);console.log\\(JSON.stringify\\(Object.keys\\(p\\),null,2\\)\\)}catch\\(e\\){console.log\\(d.substring\\(0,500\\)\\)}}\\)\")",
+      "Bash(node -e \"process.stdin.resume\\(\\);let d='';process.stdin.on\\('data',c=>d+=c\\);process.stdin.on\\('end',\\(\\)=>{const v=JSON.parse\\(d\\);console.log\\(v.filter\\(x=>x.startsWith\\('19.'\\)\\).join\\('\\\\n'\\)\\)}\\)\")",
+      "Bash(node -e \"process.stdin.resume\\(\\);let d='';process.stdin.on\\('data',c=>d+=c\\);process.stdin.on\\('end',\\(\\)=>{const p=JSON.parse\\(d\\);const deps=p.dependencies||{};const keys=['react','react-native','react-native-reanimated','react-native-screens','react-native-safe-area-context','react-native-gesture-handler'];keys.forEach\\(k=>console.log\\(k+':',deps[k]||'not in deps'\\)\\)}\\)\")",
+      "Bash(node -e \"const r=require\\('./node_modules/expo/package.json'\\);const b=r.bundledNativeModules||{};console.log\\(JSON.stringify\\(b,null,2\\)\\)\")",
+      "Bash(npm pack *)",
+      "Bash(npx --yes expo@54.0.35 install --help)",
+      "Bash(npx expo@54.0.35 install --fix)",
+      "Bash(node -e \"console.log\\(require\\('./node_modules/expo/package.json'\\).version\\)\")",
+      "Bash(npx expo *)",
+      "Bash(node -e \"const p=require\\('./node_modules/expo/package.json'\\);console.log\\('expo:',p.version\\)\")",
+      "Bash(node -e \"const p=require\\('./node_modules/react-native/package.json'\\);console.log\\('react-native:',p.version\\)\")",
+      "Bash(node -e \"const p=require\\('./node_modules/react/package.json'\\);console.log\\('react:',p.version\\)\")",
+      "Bash(npx expo-doctor@latest)",
+      "Bash(npx expo-doctor *)",
+      "Bash(cd \"C:\\\\Users\\\\Daniel\\\\OneDrive\\\\Escritorio\\\\Proyectos\\\\loopin\\\\loopin\" && npx expo export --platform android --output-dir /tmp/loopin-export-test 2>&1 | tail -20; rm -rf /tmp/loopin-export-test)",
+      "WebFetch(domain:diko-dev99.medium.com)",
+      "Bash(gh search *)",
+      "WebSearch"
     ]
   }
 }

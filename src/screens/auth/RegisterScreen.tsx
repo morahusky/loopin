@@ -17,6 +17,7 @@ import { Input } from '../../components/Input';
 import { colors } from '../../theme/colors';
 import { typography } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
+import { useSessionStore } from '../../store/useSessionStore';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Register'>;
 type Role = 'buyer' | 'seller';
@@ -36,6 +37,7 @@ export function RegisterScreen({ navigation }: Props) {
   const [rol, setRol] = useState<Role>('buyer');
   const [errors, setErrors] = useState<Errors>({});
   const [loading, setLoading] = useState(false);
+  const setRole = useSessionStore((s) => s.setRole);
 
   function clearError(key: keyof Errors) {
     setErrors(e => ({ ...e, [key]: undefined }));
@@ -59,6 +61,7 @@ export function RegisterScreen({ navigation }: Props) {
     setLoading(true);
     setTimeout(() => {
       setLoading(false);
+      setRole(rol);
       navigation.replace('App');
     }, 800);
   }

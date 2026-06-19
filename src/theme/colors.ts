@@ -10,4 +10,7 @@ export const colors = {
   textMuted: '#6b7a72',
   border: '#d4e6dc',
   white: '#ffffff',
+  userLocation: '#3478f6',
+  danger: '#e85454',
+  shadow: '#000000',
 } as const;

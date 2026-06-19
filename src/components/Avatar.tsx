@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { View, Image, Text, StyleSheet } from 'react-native';
 import { colors } from '../theme/colors';
 import { typography } from '../theme/typography';
@@ -10,6 +10,8 @@ interface AvatarProps {
 }
 
 export function Avatar({ uri, nombre, size = 36 }: AvatarProps) {
+  const [errored, setErrored] = useState(false);
+
   const initials = nombre
     .split(' ')
     .map((w) => w[0])
@@ -19,8 +21,12 @@ export function Avatar({ uri, nombre, size = 36 }: AvatarProps) {
 
   return (
     <View style={[styles.container, { width: size, height: size, borderRadius: size / 2 }]}>
-      {uri ? (
-        <Image source={{ uri }} style={{ width: size, height: size, borderRadius: size / 2 }} />
+      {uri && !errored ? (
+        <Image
+          source={{ uri }}
+          style={{ width: size, height: size, borderRadius: size / 2 }}
+          onError={() => setErrored(true)}
+        />
       ) : (
         <Text style={[styles.initials, { fontSize: size * 0.38 }]}>{initials}</Text>
       )}

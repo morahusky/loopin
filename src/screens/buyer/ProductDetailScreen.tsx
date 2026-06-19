@@ -1,75 +1,175 @@
 import React, { useState } from 'react';
-import { View, Text, ScrollView, Image, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Text, ScrollView, StyleSheet, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { AppStackParamList } from '../../navigation/RootNavigator';
 import { products } from '../../data/products';
-import { users } from '../../data/users';
+import { getUserById } from '../../data/users';
 import { colors } from '../../theme/colors';
 import { typography } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
 import { Badge } from '../../components/Badge';
-import { Button } from '../../components/Button';
 import { Avatar } from '../../components/Avatar';
+import { ScreenHeader } from '../../components/ScreenHeader';
+import { NetworkImage } from '../../components/NetworkImage';
+import { useAppStore } from '../../store/useAppStore';
+import { useMessagesStore } from '../../store/useMessagesStore';
 import { Ionicons } from '@expo/vector-icons';
 
 type Props = NativeStackScreenProps<AppStackParamList, 'ProductDetail'>;
 
 export function ProductDetailScreen({ route, navigation }: Props) {
   const product = products.find((p) => p.id === route.params.productId)!;
-  const seller = users.find((u) => u.id === product.vendedorId)!;
-  const [saved, setSaved] = useState(false);
+  const seller = getUserById(product.vendedorId);
+
+  const favoritos = useAppStore((s) => s.favoritos);
+  const toggleFavorito = useAppStore((s) => s.toggleFavorito);
+  const addToCart = useAppStore((s) => s.addToCart);
+  const carrito = useAppStore((s) => s.carrito);
+  const obtenerOCrearConversacion = useMessagesStore((s) => s.obtenerOCrearConversacion);
+
+  const saved = favoritos.includes(product.id);
+  const cartCount = carrito.reduce((sum, i) => sum + i.cantidad, 0);
+
+  const [activeImage, setActiveImage] = useState(0);
+  const [expanded, setExpanded] = useState(false);
+
+  const longDesc = product.descripcion.length > 90;
+
+  function handleAddToCart() {
+    addToCart(product.id);
+    navigation.navigate('Cart');
+  }
+
+  function handleContactarVendedor() {
+    if (!seller) return;
+    const conversationId = obtenerOCrearConversacion(seller.id);
+    navigation.navigate('Chat', { conversationId });
+  }
 
   return (
     <View style={styles.container}>
-      <ScrollView>
-        <View style={styles.imageContainer}>
-          <Image source={{ uri: product.imagenes[0] }} style={styles.image} />
-          <SafeAreaView edges={['top']} style={styles.headerOverlay}>
-            <TouchableOpacity onPress={() => navigation.goBack()} style={styles.iconBtn}>
-              <Ionicons name="arrow-back" size={20} color={colors.text} />
+      <ScreenHeader
+        title="Detalle del producto"
+        onBack={() => navigation.goBack()}
+        right={
+          <View style={styles.headerActions}>
+            <TouchableOpacity
+              onPress={() => navigation.navigate('Cart')}
+              hitSlop={8}
+              activeOpacity={0.7}
+              accessibilityRole="button"
+              accessibilityLabel="Ver carrito"
+            >
+              <Ionicons name="cart-outline" size={22} color={colors.text} />
+              {cartCount > 0 && (
+                <View style={styles.cartBadge}>
+                  <Text style={styles.cartBadgeText}>{cartCount}</Text>
+                </View>
+              )}
             </TouchableOpacity>
-            <TouchableOpacity style={styles.iconBtn}>
-              <Ionicons name="share-outline" size={20} color={colors.text} />
-            </TouchableOpacity>
-          </SafeAreaView>
-        </View>
-        <View style={styles.content}>
-          <View style={styles.topRow}>
-            <Text style={styles.nombre}>{product.nombre}</Text>
-            <TouchableOpacity onPress={() => setSaved(!saved)}>
+            <TouchableOpacity
+              onPress={() => toggleFavorito(product.id)}
+              hitSlop={8}
+              activeOpacity={0.7}
+              accessibilityRole="button"
+              accessibilityLabel={saved ? 'Quitar de favoritos' : 'Añadir a favoritos'}
+            >
               <Ionicons
                 name={saved ? 'heart' : 'heart-outline'}
-                size={24}
-                color={saved ? '#e85454' : colors.textMuted}
+                size={22}
+                color={saved ? colors.danger : colors.text}
               />
             </TouchableOpacity>
           </View>
-          <Text style={styles.talla}>{product.talla} · {product.ciudad}</Text>
+        }
+      />
+
+      <ScrollView showsVerticalScrollIndicator={false}>
+        <NetworkImage uri={product.imagenes[activeImage]} style={styles.image} />
+
+        {product.imagenes.length > 1 && (
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.thumbRow}
+          >
+            {product.imagenes.map((uri, i) => (
+              <TouchableOpacity
+                key={i}
+                onPress={() => setActiveImage(i)}
+                activeOpacity={0.8}
+                accessibilityRole="imagebutton"
+                accessibilityLabel={`Ver imagen ${i + 1}`}
+              >
+                <NetworkImage
+                  uri={uri}
+                  style={[styles.thumb, i === activeImage && styles.thumbActive]}
+                  iconSize={16}
+                />
+              </TouchableOpacity>
+            ))}
+          </ScrollView>
+        )}
+
+        <View style={styles.content}>
+          <Text style={styles.nombre}>{product.nombre}</Text>
+
+          {seller && (
+            <View style={styles.sellerRow}>
+              <Avatar uri={seller.avatar} nombre={seller.nombre} size={32} />
+              <View style={styles.sellerInfo}>
+                <Text style={styles.sellerName}>{seller.nombre}</Text>
+                <Text style={styles.sellerCity}>{seller.ciudad}</Text>
+              </View>
+              <TouchableOpacity
+                style={styles.contactBtn}
+                onPress={handleContactarVendedor}
+                activeOpacity={0.85}
+              >
+                <Ionicons name="chatbubble-outline" size={16} color={colors.greenBrand} />
+                <Text style={styles.contactLabel}>Contactar</Text>
+              </TouchableOpacity>
+            </View>
+          )}
+
           <View style={styles.priceRow}>
-            <Text style={styles.precio}>{product.precio.toFixed(0)},00 €</Text>
-            <Text style={styles.precioOriginal}>{product.precioOriginal.toFixed(0)},00 €</Text>
+            <Text style={styles.precio}>{product.precio.toFixed(2).replace('.', ',')} €</Text>
+            <Text style={styles.precioOriginal}>
+              {product.precioOriginal.toFixed(2).replace('.', ',')} €
+            </Text>
             <Badge label={`-${product.descuento}%`} variant="discount" />
           </View>
-          <View style={styles.sellerRow}>
-            <Avatar uri={seller.avatar} nombre={seller.nombre} size={32} />
-            <View>
-              <Text style={styles.sellerName}>{seller.nombre}</Text>
-              <Text style={styles.sellerCity}>{seller.ciudad}</Text>
-            </View>
-          </View>
-          <Text style={styles.sectionTitle}>Stock disponible: {product.stock}</Text>
+
+          <Text style={styles.stock}>
+            Talla {product.talla} · Stock disponible: {product.stock}
+          </Text>
+
           <View style={styles.tags}>
             {product.tags.map((tag) => (
               <Badge key={tag} label={tag} variant="tag" />
             ))}
           </View>
-          <Text style={styles.descTitle}>Descripción</Text>
-          <Text style={styles.descripcion}>{product.descripcion}</Text>
+
+          <View style={styles.descBlock}>
+            <Text style={styles.descTitle}>Descripción</Text>
+            <Text style={styles.descripcion} numberOfLines={expanded ? undefined : 3}>
+              {product.descripcion}
+            </Text>
+            {longDesc && (
+              <TouchableOpacity onPress={() => setExpanded((e) => !e)} hitSlop={6}>
+                <Text style={styles.verMas}>{expanded ? 'Ver menos' : 'Ver más'}</Text>
+              </TouchableOpacity>
+            )}
+          </View>
         </View>
       </ScrollView>
+
       <SafeAreaView edges={['bottom']} style={styles.footer}>
-        <Button label="Añadir al carrito" onPress={() => navigation.navigate('Cart')} />
+        <TouchableOpacity style={styles.cta} onPress={handleAddToCart} activeOpacity={0.85}>
+          <Ionicons name="cart-outline" size={20} color={colors.white} />
+          <Text style={styles.ctaLabel}>Añadir al carrito</Text>
+        </TouchableOpacity>
       </SafeAreaView>
     </View>
   );
@@ -77,43 +177,83 @@ export function ProductDetailScreen({ route, navigation }: Props) {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.white },
-  imageContainer: { position: 'relative' },
-  image: { width: '100%', aspectRatio: 1, backgroundColor: colors.greenPale },
-  headerOverlay: {
+  headerActions: { flexDirection: 'row', alignItems: 'center', gap: spacing.base },
+  cartBadge: {
     position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    paddingHorizontal: spacing.base,
-    paddingTop: spacing.sm,
-  },
-  iconBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: colors.white,
+    top: -6,
+    right: -8,
+    minWidth: 16,
+    height: 16,
+    borderRadius: 8,
+    paddingHorizontal: 4,
+    backgroundColor: colors.greenBrand,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#000',
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 2,
   },
+  cartBadgeText: { ...typography.small, fontSize: 10, color: colors.white, fontFamily: 'DMSans_600SemiBold' },
+  image: { width: '100%', aspectRatio: 1, backgroundColor: colors.greenPale },
+  thumbRow: { gap: spacing.sm, paddingHorizontal: spacing.base, paddingTop: spacing.md },
+  thumb: {
+    width: 56,
+    height: 56,
+    borderRadius: 10,
+    backgroundColor: colors.greenPale,
+    borderWidth: 2,
+    borderColor: 'transparent',
+  },
+  thumbActive: { borderColor: colors.greenBrand },
   content: { padding: spacing.base, gap: spacing.md },
-  topRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
-  nombre: { ...typography.title, color: colors.text, flex: 1, marginRight: spacing.sm },
-  talla: { ...typography.small, color: colors.textMuted },
-  priceRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  precio: { ...typography.price, color: colors.text },
-  precioOriginal: { ...typography.body, color: colors.textMuted, textDecorationLine: 'line-through' },
-  sellerRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.sm, borderTopWidth: 1, borderBottomWidth: 1, borderColor: colors.border },
+  nombre: { ...typography.title, color: colors.text },
+  sellerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    paddingVertical: spacing.sm,
+    borderTopWidth: 1,
+    borderBottomWidth: 1,
+    borderColor: colors.border,
+  },
+  sellerInfo: { flex: 1 },
   sellerName: { ...typography.body, fontFamily: 'DMSans_600SemiBold', color: colors.text },
   sellerCity: { ...typography.small, color: colors.textMuted },
-  sectionTitle: { ...typography.small, color: colors.textMuted },
-  tags: { flexDirection: 'row', gap: spacing.sm },
-  descTitle: { ...typography.subtitle, color: colors.text },
+  contactBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    borderRadius: 100,
+    borderWidth: 1,
+    borderColor: colors.greenBrand,
+  },
+  contactLabel: { ...typography.small, fontFamily: 'DMSans_600SemiBold', color: colors.greenBrand },
+  priceRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  precio: { ...typography.price, color: colors.text },
+  precioOriginal: {
+    ...typography.body,
+    color: colors.textMuted,
+    textDecorationLine: 'line-through',
+  },
+  stock: { ...typography.small, color: colors.textMuted },
+  tags: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  descBlock: { gap: spacing.xs },
+  descTitle: { ...typography.subtitle, color: colors.text, marginBottom: spacing.xs },
   descripcion: { ...typography.body, color: colors.textMuted, lineHeight: 22 },
-  footer: { paddingHorizontal: spacing.base, paddingTop: spacing.sm, borderTopWidth: 1, borderTopColor: colors.border },
+  verMas: { ...typography.body, fontFamily: 'DMSans_600SemiBold', color: colors.greenBrand, marginTop: spacing.xs },
+  footer: {
+    paddingHorizontal: spacing.base,
+    paddingTop: spacing.sm,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+  },
+  cta: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.sm,
+    backgroundColor: colors.greenBrand,
+    paddingVertical: spacing.md,
+    borderRadius: 100,
+  },
+  ctaLabel: { ...typography.body, fontFamily: 'DMSans_600SemiBold', color: colors.white },
 });

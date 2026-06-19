@@ -1,10 +1,11 @@
 import React from 'react';
-import { View, Text, Image, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { Product } from '../data/products';
 import { colors } from '../theme/colors';
 import { typography } from '../theme/typography';
 import { spacing } from '../theme/spacing';
 import { Badge } from './Badge';
+import { NetworkImage } from './NetworkImage';
 
 interface ProductCardProps {
   product: Product;
@@ -15,7 +16,7 @@ export function ProductCard({ product, onPress }: ProductCardProps) {
   return (
     <TouchableOpacity style={styles.card} onPress={onPress} activeOpacity={0.9}>
       <View style={styles.imageContainer}>
-        <Image source={{ uri: product.imagenes[0] }} style={styles.image} />
+        <NetworkImage uri={product.imagenes[0]} style={styles.image} iconSize={32} />
         <View style={styles.discountBadge}>
           <Badge label={`-${product.descuento}%`} variant="discount" />
         </View>
@@ -37,7 +38,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white,
     borderRadius: 12,
     overflow: 'hidden',
-    shadowColor: '#000',
+    shadowColor: colors.shadow,
     shadowOpacity: 0.06,
     shadowRadius: 8,
     shadowOffset: { width: 0, height: 2 },

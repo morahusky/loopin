@@ -66,7 +66,7 @@ const styles = StyleSheet.create({
     borderColor: colors.greenBrand,
   },
   containerError: {
-    borderColor: '#e05252',
+    borderColor: colors.danger,
   },
   input: {
     flex: 1,
@@ -76,6 +76,6 @@ const styles = StyleSheet.create({
   },
   error: {
     ...typography.small,
-    color: '#e05252',
+    color: colors.danger,
   },
 });

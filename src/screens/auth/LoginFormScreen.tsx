@@ -17,6 +17,7 @@ import { Input } from '../../components/Input';
 import { colors } from '../../theme/colors';
 import { typography } from '../../theme/typography';
 import { spacing } from '../../theme/spacing';
+import { useSessionStore, SessionRole } from '../../store/useSessionStore';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'LoginForm'>;
 
@@ -28,8 +29,10 @@ interface Errors {
 export function LoginFormScreen({ navigation }: Props) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [rol, setRol] = useState<SessionRole>('buyer');
   const [errors, setErrors] = useState<Errors>({});
   const [loading, setLoading] = useState(false);
+  const setRole = useSessionStore((s) => s.setRole);
 
   function validate(): boolean {
     const next: Errors = {};
@@ -46,6 +49,7 @@ export function LoginFormScreen({ navigation }: Props) {
     setLoading(true);
     setTimeout(() => {
       setLoading(false);
+      setRole(rol);
       navigation.replace('App');
     }, 800);
   }
@@ -61,10 +65,29 @@ export function LoginFormScreen({ navigation }: Props) {
           <View style={styles.header}>
             <Text style={styles.logo}>loopin</Text>
             <Text style={styles.title}>Bienvenida de nuevo</Text>
-            <Text style={styles.subtitle}>Inicia sesión para continuar comprando moda sostenible.</Text>
+            <Text style={styles.subtitle}>Inicia sesión para continuar en Loopin.</Text>
           </View>
 
           <View style={styles.form}>
+            <View style={styles.segment}>
+              {(['buyer', 'seller'] as const).map((r) => (
+                <TouchableOpacity
+                  key={r}
+                  style={[styles.segmentItem, rol === r && styles.segmentItemActive]}
+                  onPress={() => setRol(r)}
+                  activeOpacity={0.8}
+                >
+                  <Ionicons
+                    name={r === 'buyer' ? 'bag-outline' : 'storefront-outline'}
+                    size={16}
+                    color={rol === r ? colors.greenDeep : colors.textMuted}
+                  />
+                  <Text style={[styles.segmentText, rol === r && styles.segmentTextActive]}>
+                    {r === 'buyer' ? 'Comprador' : 'Tienda'}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </View>
             <Input
               label="Email"
               value={email}
@@ -146,6 +169,40 @@ const styles = StyleSheet.create({
   },
   form: {
     gap: spacing.base,
+  },
+  segment: {
+    flexDirection: 'row',
+    backgroundColor: colors.greenWash,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: 4,
+    gap: 4,
+  },
+  segmentItem: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.xs,
+    paddingVertical: spacing.sm,
+    borderRadius: 8,
+  },
+  segmentItemActive: {
+    backgroundColor: colors.white,
+    shadowColor: colors.shadow,
+    shadowOpacity: 0.08,
+    shadowRadius: 4,
+    shadowOffset: { width: 0, height: 1 },
+    elevation: 2,
+  },
+  segmentText: {
+    ...typography.body,
+    fontFamily: 'DMSans_600SemiBold',
+    color: colors.textMuted,
+  },
+  segmentTextActive: {
+    color: colors.greenDeep,
   },
   forgot: {
     alignSelf: 'flex-end',
